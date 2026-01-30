@@ -1,0 +1,24 @@
+{
+  "name": "Student Test Flow",
+  "nodes": [
+    {
+      "name": "Start Test",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": { "path": "student/start-test", "method": "GET" }
+    },
+    {
+      "name": "JWT Check",
+      "type": "n8n-nodes-base.function",
+      "parameters": {
+        "functionCode": "const jwt=require('jsonwebtoken');jwt.verify($headers.authorization.replace('Bearer ',''),$env.JWT_SECRET);return items;"
+      }
+    },
+    {
+      "name": "Adaptive Questions",
+      "type": "n8n-nodes-base.mySql",
+      "parameters": {
+        "query": "SELECT * FROM questions ORDER BY RAND() LIMIT 10"
+      }
+    }
+  ]
+}

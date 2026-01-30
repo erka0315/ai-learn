@@ -1,0 +1,25 @@
+{
+  "name": "Student Submit",
+  "nodes": [
+    {
+      "name": "Submit",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": { "path": "student/submit", "method": "POST" }
+    },
+    {
+      "name": "Score",
+      "type": "n8n-nodes-base.function",
+      "parameters": {
+        "functionCode": "let c=0;$json.answers.forEach(a=>{if(a.answer===a.correct)c++});const score=Math.round((c/$json.answers.length)*100);return [{json:{score,answers:$json.answers}}];"
+      }
+    },
+    {
+      "name": "AI Level",
+      "type": "n8n-nodes-base.openAi",
+      "parameters": {
+        "model": "gpt-4",
+        "prompt": "Score {{$json.score}} answers {{$json.answers}} determine level Beginner/Intermediate/Advanced return JSON"
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Auth Login",
+  "nodes": [
+    {
+      "name": "Login Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": { "path": "auth/login", "method": "POST" }
+    },
+    {
+      "name": "Check User",
+      "type": "n8n-nodes-base.mySql",
+      "parameters": {
+        "query": "SELECT * FROM users WHERE email={{$json.email}} LIMIT 1"
+      }
+    },
+    {
+      "name": "JWT",
+      "type": "n8n-nodes-base.function",
+      "parameters": {
+        "functionCode": "const jwt=require('jsonwebtoken');return [{json:{token:jwt.sign({id:$json[0].id,role:$json[0].role},$env.JWT_SECRET,{expiresIn:'2h'}),role:$json[0].role}}];"
+      }
+    }
+  ]
+}
